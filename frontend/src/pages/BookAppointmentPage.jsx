@@ -1,24 +1,24 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, AlertCircle, Video, MapPin, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
-const TIME_SLOTS = [
-  '09:00',
-  '09:30',
-  '10:00',
-  '10:30',
-  '11:00',
-  '11:30',
-  '12:00',
-  '12:30',
-];
+const TIME_SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'];
+
+const getInitials = (name = '') => {
+  const cleaned = name.replace(/^Dr\.\s*/i, '').trim();
+  const parts = cleaned.split(/\s+/);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return (parts[0]?.[0] || 'D').toUpperCase();
+};
 
 const BookAppointmentPage = () => {
   const { token } = useAuth();
   const [doctors, setDoctors] = useState([]);
   const [doctorId, setDoctorId] = useState('');
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
   const [visitType, setVisitType] = useState('in-person');
   const [loadingDoctors, setLoadingDoctors] = useState(true);
@@ -86,42 +86,97 @@ const BookAppointmentPage = () => {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '540px' }}>
-      <div className="card">
-        <h2 style={{ marginBottom: '1rem' }}>Book Appointment</h2>
+    <div>
+      <div className="page-header">
+        <div>
+          <h2 className="page-heading">Book an Appointment</h2>
+          <p className="page-subtitle">Select a specialist, choose your preferred slot, and confirm your visit.</p>
+        </div>
+      </div>
 
-        {error && <div className="alert alert-error">{error}</div>}
-        {bookedNo && (
-          <div className="alert alert-success">
-            Appointment booked! Reference No: <strong>{bookedNo}</strong>
+      {error && (
+        <div className="alert alert-error">
+          <AlertCircle size={16} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {bookedNo && (
+        <div className="alert alert-success" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+            <CheckCircle2 size={18} />
+            <span>
+              Appointment confirmed! Reference No: <strong>{bookedNo}</strong>
+            </span>
           </div>
-        )}
+          <Link to="/my-appointments" className="btn btn-outline" style={{ padding: '0.35rem 0.75rem', fontSize: '0.82rem' }}>
+            View My Appointments
+          </Link>
+        </div>
+      )}
 
-        {loadingDoctors ? (
-          <p>Loading doctors...</p>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="doctor">Doctor</label>
-              <select
-                id="doctor"
-                value={doctorId}
-                onChange={(e) => setDoctorId(e.target.value)}
-                required
-              >
-                {doctors.map((doc) => (
-                  <option key={doc._id} value={doc._id} disabled={!doc.isAvailable}>
-                    {doc.name} — {doc.specialization} (₹{doc.consultationFee})
-                    {!doc.isAvailable ? ' [Unavailable]' : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
+      <form onSubmit={handleSubmit} className="booking-layout">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          {/* Doctor Selection */}
+          <div className="surface-card">
+            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.9rem' }}>1. Select Doctor</h3>
+            {loadingDoctors ? (
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Loading specialists...</p>
+            ) : (
+              <div className="doctor-grid">
+                {doctors.map((doc) => {
+                  const isSelected = doc._id === doctorId;
+                  return (
+                    <button
+                      key={doc._id}
+                      type="button"
+                      disabled={!doc.isAvailable}
+                      onClick={() => setDoctorId(doc._id)}
+                      className={`doctor-option ${isSelected ? 'selected' : ''}`}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.65rem' }}>
+                        <div className="avatar-circle" style={{ width: '38px', height: '38px', fontSize: '0.82rem' }}>
+                          {getInitials(doc.name)}
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-main)' }}>
+                            {doc.name}
+                          </div>
+                          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                            {doc.specialization}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
+                        <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>₹{doc.consultationFee}</span>
+                        <span
+                          style={{
+                            color: doc.isAvailable ? 'var(--success)' : 'var(--text-secondary)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {doc.isAvailable ? 'Available' : 'Unavailable'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Appointment Details */}
+          <div className="surface-card">
+            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem' }}>2. Appointment Details</h3>
 
             <div className="form-group">
-              <label htmlFor="date">Date</label>
+              <label className="form-label" htmlFor="date">
+                Preferred Date
+              </label>
               <input
                 id="date"
+                className="form-input"
                 type="date"
                 min={new Date().toISOString().slice(0, 10)}
                 value={date}
@@ -131,42 +186,119 @@ const BookAppointmentPage = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="timeSlot">Time Slot</label>
-              <select
-                id="timeSlot"
-                value={timeSlot}
-                onChange={(e) => setTimeSlot(e.target.value)}
-              >
+              <label className="form-label">Available Time Slots</label>
+              <div className="slot-grid">
                 {TIME_SLOTS.map((slot) => (
-                  <option key={slot} value={slot}>
+                  <button
+                    key={slot}
+                    type="button"
+                    onClick={() => setTimeSlot(slot)}
+                    className={`slot-btn ${timeSlot === slot ? 'selected' : ''}`}
+                  >
                     {slot}
-                  </option>
+                  </button>
                 ))}
-              </select>
+              </div>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="visitType">Visit Type</label>
-              <select
-                id="visitType"
-                value={visitType}
-                onChange={(e) => setVisitType(e.target.value)}
-              >
-                <option value="in-person">In-Person</option>
-                <option value="video">Video (20% off)</option>
-              </select>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label">Visit Type</label>
+              <div className="visit-toggle">
+                <button
+                  type="button"
+                  onClick={() => setVisitType('in-person')}
+                  className={`visit-btn ${visitType === 'in-person' ? 'selected' : ''}`}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600, fontSize: '0.88rem' }}>
+                    <MapPin size={15} /> In-person
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                    100% standard clinic fee
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setVisitType('video')}
+                  className={`visit-btn ${visitType === 'video' ? 'selected' : ''}`}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600, fontSize: '0.88rem' }}>
+                    <Video size={15} /> Video Visit
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--success)', fontWeight: 500, marginTop: '0.2rem' }}>
+                    20% off consultation fee
+                  </div>
+                </button>
+              </div>
             </div>
+          </div>
+        </div>
 
-            <p style={{ fontWeight: 700, fontSize: '1.05rem', marginBottom: '1rem' }}>
-              Payable fee: ₹{payableFee}
-            </p>
+        {/* Payment Summary */}
+        <div className="surface-card" style={{ position: 'sticky', top: '84px' }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.9rem' }}>Payment Summary</h3>
 
-            <button type="submit" className="btn" disabled={submitting}>
-              {submitting ? 'Booking...' : 'Confirm Booking'}
-            </button>
-          </form>
-        )}
-      </div>
+          <div className="summary-row">
+            <span style={{ color: 'var(--text-secondary)' }}>Doctor</span>
+            <span style={{ fontWeight: 600 }}>{selectedDoctor?.name || '—'}</span>
+          </div>
+          <div className="summary-row">
+            <span style={{ color: 'var(--text-secondary)' }}>Specialization</span>
+            <span>{selectedDoctor?.specialization || '—'}</span>
+          </div>
+          <div className="summary-row">
+            <span style={{ color: 'var(--text-secondary)' }}>Date & Time</span>
+            <span>{date ? `${date} at ${timeSlot}` : '—'}</span>
+          </div>
+          <div className="summary-row">
+            <span style={{ color: 'var(--text-secondary)' }}>Visit Type</span>
+            <span style={{ textTransform: 'capitalize' }}>{visitType}</span>
+          </div>
+          <div className="summary-row">
+            <span style={{ color: 'var(--text-secondary)' }}>Consultation Fee</span>
+            <span>₹{selectedDoctor?.consultationFee || 0}</span>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginTop: '1rem',
+              paddingTop: '0.85rem',
+              borderTop: '1px solid var(--border)',
+              fontSize: '1.05rem',
+              fontWeight: 700,
+              color: 'var(--primary)',
+            }}
+          >
+            <span>Payable fee: ₹{payableFee}</span>
+          </div>
+
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={submitting || !doctorId}
+            style={{ width: '100%', marginTop: '1.1rem', padding: '0.72rem' }}
+          >
+            {submitting ? 'Confirming...' : 'Confirm Appointment'}
+          </button>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontSize: '0.78rem',
+              color: 'var(--text-secondary)',
+              marginTop: '0.85rem',
+              justifyContent: 'center',
+            }}
+          >
+            <ShieldCheck size={14} /> Instant slot lock & confirmation
+          </div>
+        </div>
+      </form>
     </div>
   );
 };

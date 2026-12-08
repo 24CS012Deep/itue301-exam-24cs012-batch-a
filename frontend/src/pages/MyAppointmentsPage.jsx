@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { AlertCircle, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AppointmentCard from '../components/AppointmentCard';
+import LoadingSkeleton from '../components/LoadingSkeleton';
+import EmptyState from '../components/EmptyState';
+import ConfirmationModal from '../components/ConfirmationModal';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -14,6 +18,7 @@ const MyAppointmentsPage = () => {
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [visitTypeFilter, setVisitTypeFilter] = useState('All');
+  const [cancelTargetNo, setCancelTargetNo] = useState(null);
 
   useEffect(() => {
     const fetchAppointments = async () => {
@@ -48,8 +53,10 @@ const MyAppointmentsPage = () => {
     fetchAppointments();
   }, [token, logout, navigate]);
 
-  const handleCancel = async (appointmentNo) => {
-    const target = appointments.find((a) => a.appointmentNo === appointmentNo);
+  const confirmCancel = async () => {
+    if (!cancelTargetNo) return;
+    const target = appointments.find((a) => a.appointmentNo === cancelTargetNo);
+    setCancelTargetNo(null);
     if (!target) return;
 
     try {
@@ -87,13 +94,29 @@ const MyAppointmentsPage = () => {
   );
 
   return (
-    <div className="container">
-      <h2 style={{ marginBottom: '1rem' }}>My Appointments</h2>
+    <div>
+      <div className="page-header">
+        <div>
+          <h2 className="page-heading">My Appointments</h2>
+          <p className="page-subtitle">Track upcoming consultations, filter by status, or cancel a booking.</p>
+        </div>
+        <Link to="/book" className="btn btn-primary">
+          <Plus size={16} /> Book Appointment
+        </Link>
+      </div>
 
       <div className="filters-bar">
-        <label>
-          Status:{' '}
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <label htmlFor="status-filter" style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            Status
+          </label>
+          <select
+            id="status-filter"
+            className="form-select"
+            style={{ width: 'auto', minWidth: '150px' }}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
             <option value="All">All</option>
             <option value="booked">booked</option>
             <option value="checked-in">checked-in</option>
@@ -101,39 +124,74 @@ const MyAppointmentsPage = () => {
             <option value="completed">completed</option>
             <option value="cancelled">cancelled</option>
           </select>
-        </label>
+        </div>
 
-        <label>
-          Visit Type:{' '}
-          <select value={visitTypeFilter} onChange={(e) => setVisitTypeFilter(e.target.value)}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <label htmlFor="visit-filter" style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            Visit Type
+          </label>
+          <select
+            id="visit-filter"
+            className="form-select"
+            style={{ width: 'auto', minWidth: '140px' }}
+            value={visitTypeFilter}
+            onChange={(e) => setVisitTypeFilter(e.target.value)}
+          >
             <option value="All">All</option>
             <option value="in-person">in-person</option>
             <option value="video">video</option>
           </select>
-        </label>
+        </div>
       </div>
 
-      {loading && <p>Loading appointments...</p>}
-      {error && <div className="alert alert-error">{error}</div>}
+      {loading && <LoadingSkeleton count={3} />}
 
-      {!loading && !error && filteredAppointments.length === 0 && (
-        <div className="card">No appointments found.</div>
+      {error && (
+        <div className="alert alert-error">
+          <AlertCircle size={16} />
+          <span>{error}</span>
+        </div>
       )}
 
-      {!loading &&
-        filteredAppointments.map((appt) => (
-          <AppointmentCard
-            key={appt._id || appt.appointmentNo}
-            appointmentNo={appt.appointmentNo}
-            doctorName={appt.doctorId?.name || 'Doctor'}
-            date={appt.date}
-            timeSlot={appt.timeSlot}
-            visitType={appt.visitType}
-            status={appt.status}
-            fee={appt.fee}
-            onCancel={handleCancel}
-          />
-        ))}
+      {!loading && !error && filteredAppointments.length === 0 && (
+        <EmptyState
+          title="No appointments found"
+          description="You have no appointments matching the selected filters."
+          action={
+            <Link to="/book" className="btn btn-primary">
+              Book your first visit
+            </Link>
+          }
+        />
+      )}
+
+      {!loading && !error && filteredAppointments.length > 0 && (
+        <div className="appointment-list">
+          {filteredAppointments.map((appt) => (
+            <AppointmentCard
+              key={appt._id || appt.appointmentNo}
+              appointmentNo={appt.appointmentNo}
+              doctorName={appt.doctorId?.name || 'Doctor'}
+              specialization={appt.doctorId?.specialization}
+              date={appt.date}
+              timeSlot={appt.timeSlot}
+              visitType={appt.visitType}
+              status={appt.status}
+              fee={appt.fee}
+              onCancel={(no) => setCancelTargetNo(no)}
+            />
+          ))}
+        </div>
+      )}
+
+      <ConfirmationModal
+        isOpen={Boolean(cancelTargetNo)}
+        title="Cancel Appointment"
+        message={`Are you sure you want to cancel appointment ${cancelTargetNo}? This will release your time slot.`}
+        confirmLabel="Cancel Appointment"
+        onConfirm={confirmCancel}
+        onClose={() => setCancelTargetNo(null)}
+      />
     </div>
   );
 };
