@@ -25,6 +25,30 @@ const doctorsSeed = [
     consultationFee: 400,
     isAvailable: false,
   },
+  {
+    name: 'Dr. Vikram Desai',
+    specialization: 'Orthopedics',
+    consultationFee: 700,
+    isAvailable: true,
+  },
+  {
+    name: 'Dr. Priya Nair',
+    specialization: 'Pediatrics',
+    consultationFee: 550,
+    isAvailable: true,
+  },
+  {
+    name: 'Dr. Kabir Malhotra',
+    specialization: 'Neurology',
+    consultationFee: 950,
+    isAvailable: true,
+  },
+  {
+    name: 'Dr. Sneha Kulkarni',
+    specialization: 'ENT',
+    consultationFee: 450,
+    isAvailable: false,
+  },
 ];
 
 const runSeed = async () => {
