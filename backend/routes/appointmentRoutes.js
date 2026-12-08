@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
 const authGuard = require('../middleware/authGuard');
@@ -18,6 +19,39 @@ const normalizeDateUtc = (inputDate) => {
   const d = new Date(inputDate);
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 };
+
+router.get('/booked-slots', async (req, res, next) => {
+  try {
+    const { doctorId, date } = req.query;
+    if (!doctorId || !mongoose.isValidObjectId(doctorId) || !date) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid doctorId and date query parameters are required',
+      });
+    }
+
+    const normalizedDate = normalizeDateUtc(date);
+    if (Number.isNaN(normalizedDate.getTime())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid date format',
+      });
+    }
+
+    const existing = await Appointment.find({
+      doctorId,
+      date: normalizedDate,
+      status: { $ne: 'cancelled' },
+    }).select('timeSlot -_id');
+
+    return res.status(200).json({
+      success: true,
+      bookedSlots: existing.map((a) => a.timeSlot),
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
 
 router.post(
   '/',

@@ -511,6 +511,14 @@ select {
   font-weight: 600;
 }
 
+.slot-btn:disabled {
+  background-color: #f1f5f9;
+  border-color: var(--border);
+  color: #94a3b8;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
 .visit-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;

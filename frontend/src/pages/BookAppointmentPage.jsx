@@ -24,6 +24,7 @@ const BookAppointmentPage = () => {
   const [doctorId, setDoctorId] = useState('');
   const [date, setDate] = useState(initialDate);
   const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
+  const [bookedSlots, setBookedSlots] = useState([]);
   const [visitType, setVisitType] = useState('in-person');
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -50,6 +51,29 @@ const BookAppointmentPage = () => {
     };
     fetchDoctors();
   }, []);
+
+  useEffect(() => {
+    if (!doctorId || !date) return;
+    const fetchBookedSlots = async () => {
+      try {
+        const res = await fetch(
+          `${API_URL}/appointments/booked-slots?doctorId=${encodeURIComponent(doctorId)}&date=${encodeURIComponent(date)}`
+        );
+        const data = await res.json();
+        if (res.ok && Array.isArray(data.bookedSlots)) {
+          setBookedSlots(data.bookedSlots);
+          setTimeSlot((current) => {
+            if (!data.bookedSlots.includes(current)) return current;
+            const firstFree = TIME_SLOTS.find((s) => !data.bookedSlots.includes(s));
+            return firstFree || '';
+          });
+        }
+      } catch {
+        setBookedSlots([]);
+      }
+    };
+    fetchBookedSlots();
+  }, [doctorId, date]);
 
   // Derive payable fee during render from selected doctor and visit type
   const selectedDoctor = doctors.find((d) => d._id === doctorId);
@@ -82,6 +106,12 @@ const BookAppointmentPage = () => {
       }
 
       setBookedNo(data.appointment?.appointmentNo || 'Confirmed');
+      setBookedSlots((prev) => {
+        const updated = [...prev, timeSlot];
+        const nextFree = TIME_SLOTS.find((s) => !updated.includes(s));
+        setTimeSlot(nextFree || '');
+        return updated;
+      });
     } catch {
       setError('Network error while booking appointment.');
     } finally {
@@ -202,16 +232,21 @@ const BookAppointmentPage = () => {
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">Available Time Slots</label>
                   <div className="slot-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
-                    {TIME_SLOTS.map((slot) => (
-                      <button
-                        key={slot}
-                        type="button"
-                        onClick={() => setTimeSlot(slot)}
-                        className={`slot-btn ${timeSlot === slot ? 'selected' : ''}`}
-                      >
-                        {slot}
-                      </button>
-                    ))}
+                    {TIME_SLOTS.map((slot) => {
+                      const isTaken = bookedSlots.includes(slot);
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          disabled={isTaken}
+                          onClick={() => setTimeSlot(slot)}
+                          className={`slot-btn ${timeSlot === slot ? 'selected' : ''}`}
+                          title={isTaken ? 'Already booked for this date' : `Select ${slot}`}
+                        >
+                          {slot} {isTaken ? '(Booked)' : ''}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -294,7 +329,7 @@ const BookAppointmentPage = () => {
           <button
             type="submit"
             className="btn"
-            disabled={submitting || !doctorId}
+            disabled={submitting || !doctorId || !timeSlot}
             style={{
               width: '100%',
               marginTop: '1.1rem',
@@ -303,7 +338,7 @@ const BookAppointmentPage = () => {
               color: '#ffffff',
             }}
           >
-            {submitting ? 'Confirming...' : 'Confirm Appointment'}
+            {submitting ? 'Confirming...' : !timeSlot ? 'All Slots Booked' : 'Confirm Appointment'}
           </button>
 
           <div
