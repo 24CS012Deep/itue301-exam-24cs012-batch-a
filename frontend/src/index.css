@@ -1,18 +1,18 @@
 :root {
-  --primary: #193b65;
-  --primary-hover: #132d4e;
-  --accent: #3478f6;
-  --accent-soft: #eef4ff;
-  --bg: #f7f8fa;
+  --primary: #0f4c5c;
+  --primary-hover: #0a3743;
+  --accent: #0d9488;
+  --accent-soft: #ecfdf5;
+  --bg: #f4f8f9;
   --surface: #ffffff;
-  --text-main: #172033;
-  --text-secondary: #778196;
-  --border: #e7ebf0;
-  --success: #15966b;
+  --text-main: #0f172a;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --success: #059669;
   --success-soft: #ecfdf5;
-  --warning: #e99a35;
+  --warning: #d97706;
   --warning-soft: #fffbeb;
-  --danger: #dc5555;
+  --danger: #dc2626;
   --danger-soft: #fef2f2;
   --sidebar-width: 248px;
   --topbar-height: 64px;
@@ -575,24 +575,64 @@ select {
   align-items: center;
 }
 
-/* Auth Page */
+/* Auth Split Page */
 .auth-page {
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  background-color: var(--surface);
+}
+
+.auth-form-side {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  background-color: var(--bg);
+  padding: 2.5rem 2rem;
+  background-color: var(--surface);
 }
 
 .auth-card {
   width: 100%;
-  max-width: 420px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 2rem;
-  box-shadow: var(--shadow-md);
+  max-width: 400px;
+}
+
+.auth-showcase-side {
+  background-color: var(--primary);
+  color: #ffffff;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-showcase-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.auth-feature-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-showcase-side {
+    display: none;
+  }
 }
 
 /* Skeleton */
