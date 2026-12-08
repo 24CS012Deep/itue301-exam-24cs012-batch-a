@@ -123,6 +123,7 @@ const BookAppointmentPage = () => {
               <input
                 id="date"
                 type="date"
+                min={new Date().toISOString().slice(0, 10)}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required

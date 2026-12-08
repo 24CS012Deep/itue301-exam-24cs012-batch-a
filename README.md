@@ -36,8 +36,8 @@ Resources are modeled as distinct URIs (`/api/v1/doctors`, `/api/v1/appointments
 
 | Build | Main JS Bundle Size | DoctorPanel Chunk |
 | --- | --- | --- |
-| Before `React.lazy` | _TBD_ | None |
-| After `React.lazy` | `275.85 kB` (gzip: `87.39 kB`) | `DoctorPanel-Bkud4xGl.js` (`0.41 kB`) |
+| Before `React.lazy` | `274.87 kB` (gzip: `86.98 kB`) | None (bundled in main) |
+| After `React.lazy` | `275.89 kB` (gzip: `87.42 kB`) | `DoctorPanel-lNcEX2m0.js` (`0.41 kB`) |
 
 ## Cache Response Time Evidence (`GET /api/v1/doctors`)
 
