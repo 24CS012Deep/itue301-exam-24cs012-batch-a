@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   CalendarCheck,
   Stethoscope,
+  FileBarChart2,
   User,
   LogOut,
   Bell,
@@ -20,6 +21,7 @@ const PAGE_TITLES = {
   '/dashboard': 'Overview',
   '/book': 'Book Appointment',
   '/my-appointments': 'My Appointments',
+  '/reports': 'Reports',
   '/doctor': 'Doctor Workspace',
   '/profile': 'Profile',
 };
@@ -51,11 +53,13 @@ const NavBar = ({ children }) => {
     { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { to: '/book', label: 'Book Appointment', icon: CalendarPlus },
     { to: '/my-appointments', label: 'My Appointments', icon: CalendarCheck },
+    { to: '/reports', label: 'Reports', icon: FileBarChart2 },
     { to: '/profile', label: 'Profile', icon: User },
   ];
 
   const doctorLinks = [
     { to: '/doctor', label: 'Doctor Panel', icon: Stethoscope },
+    { to: '/reports', label: 'Reports', icon: FileBarChart2 },
     { to: '/profile', label: 'Profile', icon: User },
   ];
 

@@ -8,6 +8,7 @@ import BookAppointmentPage from './pages/BookAppointmentPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/ProfilePage';
+import ReportsPage from './pages/ReportsPage';
 
 const DoctorPanel = lazy(() => import('./pages/DoctorPanel'));
 
@@ -40,6 +41,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <MyAppointmentsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/reports"
+                element={
+                  <ProtectedRoute>
+                    <ReportsPage />
                   </ProtectedRoute>
                 }
               />
