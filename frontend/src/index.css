@@ -575,59 +575,67 @@ select {
   align-items: center;
 }
 
-/* Auth Split Page */
+/* Auth Unified Split Card */
 .auth-page {
   min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  background-color: var(--bg);
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 1020px;
   display: grid;
-  grid-template-columns: 1fr 1.05fr;
+  grid-template-columns: 1fr 1fr;
   background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 20px 48px rgba(15, 76, 92, 0.08);
+  overflow: hidden;
 }
 
 .auth-form-side {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2.5rem 2rem;
+  padding: 2.75rem 2.5rem;
   background-color: var(--surface);
 }
 
 .auth-card {
   width: 100%;
-  max-width: 400px;
+  max-width: 370px;
 }
 
 .auth-showcase-side {
-  background-color: var(--primary);
-  color: #ffffff;
-  padding: 3rem;
+  background-color: #eef6f6;
+  border-left: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 2.75rem 2.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-}
-
-.auth-showcase-pattern {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 24px 24px;
-  pointer-events: none;
+  gap: 1.5rem;
 }
 
 .auth-feature-card {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 1rem 1.15rem;
+  padding: 0.95rem 1.1rem;
   display: flex;
   align-items: flex-start;
   gap: 0.85rem;
+  box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 900px) {
-  .auth-page {
+  .auth-shell {
     grid-template-columns: 1fr;
+    max-width: 460px;
   }
 
   .auth-showcase-side {

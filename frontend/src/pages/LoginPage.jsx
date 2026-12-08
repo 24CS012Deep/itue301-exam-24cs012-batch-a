@@ -8,7 +8,7 @@ import {
   CheckCircle2,
   CalendarCheck,
   Video,
-  ShieldCheck,
+  Clock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -71,211 +71,271 @@ const LoginPage = () => {
 
   return (
     <div className="auth-page">
-      {/* Left Side: Login / Registration Form */}
-      <div className="auth-form-side">
-        <div className="auth-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '2rem' }}>
-            <div className="brand-mark">
-              <Activity size={18} />
+      <div className="auth-shell">
+        {/* Left Side: Login / Registration Form */}
+        <div className="auth-form-side">
+          <div className="auth-card">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1.65rem' }}>
+              <div className="brand-mark">
+                <Activity size={18} />
+              </div>
+              <span className="brand-text">MediSlot</span>
             </div>
-            <span className="brand-text">MediSlot</span>
-          </div>
 
-          <h1 style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
-            {isRegister ? 'Create patient account' : 'Welcome back'}
-          </h1>
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '0.35rem', marginBottom: '1.6rem' }}>
-            {isRegister
-              ? 'Register to book specialists and manage your clinic visits.'
-              : 'Sign in to view your upcoming appointments and consultations.'}
-          </p>
+            <h1 style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
+              {isRegister ? 'Create patient account' : 'Welcome back'}
+            </h1>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '0.3rem', marginBottom: '1.45rem' }}>
+              {isRegister
+                ? 'Register to book specialists and manage your clinic visits.'
+                : 'Sign in to view your upcoming appointments and consultations.'}
+            </p>
 
-          {error && (
-            <div className="alert alert-error">
-              <AlertCircle size={16} />
-              <span>{error}</span>
-            </div>
-          )}
-          {message && (
-            <div className="alert alert-success">
-              <CheckCircle2 size={16} />
-              <span>{message}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            {isRegister && (
-              <>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="name">
-                    Full Name
-                  </label>
-                  <input
-                    id="name"
-                    className="form-input"
-                    type="text"
-                    placeholder="Aarav Mehta"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="phone">
-                    Phone Number
-                  </label>
-                  <input
-                    id="phone"
-                    className="form-input"
-                    type="text"
-                    placeholder="10-digit mobile number"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    pattern="\d{10}"
-                    required
-                  />
-                </div>
-              </>
+            {error && (
+              <div className="alert alert-error">
+                <AlertCircle size={16} />
+                <span>{error}</span>
+              </div>
+            )}
+            {message && (
+              <div className="alert alert-success">
+                <CheckCircle2 size={16} />
+                <span>{message}</span>
+              </div>
             )}
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="email">
-                Email Address
-              </label>
-              <input
-                id="email"
-                className="form-input"
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+            <form onSubmit={handleSubmit}>
+              {isRegister && (
+                <>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="name">
+                      Full Name
+                    </label>
+                    <input
+                      id="name"
+                      className="form-input"
+                      type="text"
+                      placeholder="Aarav Mehta"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="phone">
+                      Phone Number
+                    </label>
+                    <input
+                      id="phone"
+                      className="form-input"
+                      type="text"
+                      placeholder="10-digit mobile number"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      pattern="\d{10}"
+                      required
+                    />
+                  </div>
+                </>
+              )}
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="password">
-                Password
-              </label>
-              <div className="input-with-icon">
+              <div className="form-group">
+                <label className="form-label" htmlFor="email">
+                  Email Address
+                </label>
                 <input
-                  id="password"
+                  id="email"
                   className="form-input"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  type="email"
+                  placeholder="name@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
-                  style={{ paddingRight: '2.4rem' }}
                 />
-                <button
-                  type="button"
-                  className="input-toggle-btn"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={loading}
-              style={{ width: '100%', marginTop: '0.5rem', padding: '0.72rem' }}
-            >
-              {loading ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
-            </button>
-          </form>
+              <div className="form-group">
+                <label className="form-label" htmlFor="password">
+                  Password
+                </label>
+                <div className="input-with-icon">
+                  <input
+                    id="password"
+                    className="form-input"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    style={{ paddingRight: '2.4rem' }}
+                  />
+                  <button
+                    type="button"
+                    className="input-toggle-btn"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
 
-          <p style={{ marginTop: '1.35rem', fontSize: '0.88rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-            {isRegister ? 'Already have an account?' : 'New to MediSlot?'}{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setIsRegister(!isRegister);
-                setError('');
-                setMessage('');
-              }}
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={loading}
+                style={{ width: '100%', marginTop: '0.45rem', padding: '0.7rem' }}
+              >
+                {loading ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
+              </button>
+            </form>
+
+            <p style={{ marginTop: '1.25rem', fontSize: '0.86rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
+              {isRegister ? 'Already have an account?' : 'New to MediSlot?'}{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRegister(!isRegister);
+                  setError('');
+                  setMessage('');
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--accent)',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  fontSize: '0.86rem',
+                }}
+              >
+                {isRegister ? 'Sign in' : 'Create an account'}
+              </button>
+            </p>
+          </div>
+        </div>
+
+        {/* Right Side: Cohesive Clinic Preview */}
+        <div className="auth-showcase-side">
+          <div>
+            <span
               style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--accent)',
-                cursor: 'pointer',
-                fontWeight: 600,
-                fontSize: '0.88rem',
+                display: 'inline-block',
+                padding: '0.28rem 0.75rem',
+                borderRadius: '9999px',
+                backgroundColor: '#ffffff',
+                border: '1px solid var(--border)',
+                color: 'var(--primary)',
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                letterSpacing: '0.03em',
+                marginBottom: '1.1rem',
               }}
             >
-              {isRegister ? 'Sign in' : 'Create an account'}
-            </button>
-          </p>
-        </div>
-      </div>
+              CLINIC APPOINTMENT PLATFORM
+            </span>
 
-      {/* Right Side: Clinic Showcase Panel */}
-      <div className="auth-showcase-side">
-        <div className="auth-showcase-pattern" />
+            <h2 style={{ fontSize: '1.55rem', fontWeight: 700, lineHeight: 1.25, letterSpacing: '-0.02em', color: 'var(--primary)' }}>
+              Seamless care from booking to consultation.
+            </h2>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '0.55rem' }}>
+              Everything you need to schedule specialists, join video visits, and track clinic queues in one place.
+            </p>
+          </div>
 
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <span
-            style={{
-              display: 'inline-block',
-              padding: '0.3rem 0.75rem',
-              borderRadius: '9999px',
-              backgroundColor: 'rgba(255, 255, 255, 0.12)',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              letterSpacing: '0.03em',
-            }}
-          >
-            MEDISLOT MULTI-SPECIALITY CLINIC
-          </span>
-        </div>
-
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '460px' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.03em', marginBottom: '1rem' }}>
-            Modern clinic scheduling, without the waiting room.
-          </h2>
-          <p style={{ fontSize: '0.95rem', color: 'rgba(255, 255, 255, 0.78)', marginBottom: '2rem' }}>
-            Book verified specialists in seconds, choose in-person or video consultations, and track your visit status in real time.
-          </p>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <div className="auth-feature-card">
-              <CalendarCheck size={20} style={{ flexShrink: 0, marginTop: '2px', color: '#5eead4' }} />
+              <div
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9px',
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <CalendarCheck size={18} />
+              </div>
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Zero Double-Booking</div>
-                <div style={{ fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.75)' }}>
-                  Real-time slot locking guarantees your time with the doctor.
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-main)' }}>
+                  Guaranteed Slot Locking
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  Pick from 30-minute morning slots with zero double-bookings.
                 </div>
               </div>
             </div>
 
             <div className="auth-feature-card">
-              <Video size={20} style={{ flexShrink: 0, marginTop: '2px', color: '#5eead4' }} />
+              <div
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9px',
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Video size={18} />
+              </div>
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Video Consultations (20% Off)</div>
-                <div style={{ fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.75)' }}>
-                  Connect from home with automatic fee calculation before you confirm.
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-main)' }}>
+                  Video Visits at 20% Off
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  Transparent fee calculation updates live as you choose your visit type.
                 </div>
               </div>
             </div>
 
             <div className="auth-feature-card">
-              <ShieldCheck size={20} style={{ flexShrink: 0, marginTop: '2px', color: '#5eead4' }} />
+              <div
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9px',
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Clock size={18} />
+              </div>
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Live Visit Tracking</div>
-                <div style={{ fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.75)' }}>
-                  Follow every step from booked and checked-in to completed.
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-main)' }}>
+                  Live Consultation Status
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  Follow your visit from booked and checked-in to completed.
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div style={{ position: 'relative', zIndex: 1, fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.6)' }}>
-          MediSlot Healthcare Platform · CSPIT, CHARUSAT
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingTop: '0.85rem',
+              borderTop: '1px solid #d5e5e5',
+              fontSize: '0.8rem',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <span>Slots: 09:00 AM – 12:30 PM</span>
+            <span style={{ color: 'var(--success)', fontWeight: 600 }}>Online Booking Active</span>
+          </div>
         </div>
       </div>
     </div>
