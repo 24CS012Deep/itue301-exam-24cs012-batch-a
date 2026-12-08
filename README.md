@@ -46,14 +46,14 @@ Resources are modeled as distinct URIs (`/api/v1/doctors`, `/api/v1/appointments
 
 | Request # | Cache Status | Response Time (ms) |
 | --- | --- | --- |
-| 1 | MISS | _TBD_ |
-| 2 | MISS | _TBD_ |
-| 3 | MISS | _TBD_ |
-| **Average MISS** | — | **_TBD_** |
-| 1 | HIT | _TBD_ |
-| 2 | HIT | _TBD_ |
-| 3 | HIT | _TBD_ |
-| **Average HIT** | — | **_TBD_** |
+| 1 | MISS | 11.09 |
+| 2 | MISS | 4.98 |
+| 3 | MISS | 6.01 |
+| **Average MISS** | — | **7.36** |
+| 1 | HIT | 2.75 |
+| 2 | HIT | 1.94 |
+| 3 | HIT | 2.77 |
+| **Average HIT** | — | **2.49** |
 
 _Interpretation: Cache HIT responses are served directly from in-memory `node-cache`, avoiding MongoDB network/query overhead and reducing response latency._
 
