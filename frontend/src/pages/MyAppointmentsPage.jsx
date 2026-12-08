@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AppointmentCard from '../components/AppointmentCard';
+import StatusBadge from '../components/StatusBadge';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import EmptyState from '../components/EmptyState';
 import ConfirmationModal from '../components/ConfirmationModal';
@@ -18,6 +19,7 @@ const MyAppointmentsPage = () => {
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [visitTypeFilter, setVisitTypeFilter] = useState('All');
+  const [viewMode, setViewMode] = useState('list');
   const [cancelTargetNo, setCancelTargetNo] = useState(null);
 
   useEffect(() => {
@@ -98,11 +100,30 @@ const MyAppointmentsPage = () => {
       <div className="page-header">
         <div>
           <h2 className="page-heading">My Appointments</h2>
-          <p className="page-subtitle">Track upcoming consultations, filter by status, or cancel a booking.</p>
+          <p className="page-subtitle">Track upcoming consultations, filter by status, or switch to schedule view.</p>
         </div>
-        <Link to="/book" className="btn btn-primary">
-          <Plus size={16} /> Book Appointment
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="pill-tabs">
+            <button
+              type="button"
+              className={`pill-tab ${viewMode === 'list' ? 'active' : ''}`}
+              onClick={() => setViewMode('list')}
+            >
+              List View
+            </button>
+            <button
+              type="button"
+              className={`pill-tab ${viewMode === 'schedule' ? 'active' : ''}`}
+              onClick={() => setViewMode('schedule')}
+            >
+              Schedule View
+            </button>
+          </div>
+
+          <Link to="/book" className="btn btn-primary">
+            <Plus size={16} /> Book Appointment
+          </Link>
+        </div>
       </div>
 
       <div className="filters-bar">
@@ -165,7 +186,7 @@ const MyAppointmentsPage = () => {
         />
       )}
 
-      {!loading && !error && filteredAppointments.length > 0 && (
+      {!loading && !error && filteredAppointments.length > 0 && viewMode === 'list' && (
         <div className="appointment-list">
           {filteredAppointments.map((appt) => (
             <AppointmentCard
@@ -180,6 +201,27 @@ const MyAppointmentsPage = () => {
               fee={appt.fee}
               onCancel={(no) => setCancelTargetNo(no)}
             />
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && filteredAppointments.length > 0 && viewMode === 'schedule' && (
+        <div className="schedule-grid">
+          {filteredAppointments.map((appt) => (
+            <div key={appt._id || appt.appointmentNo} className={`schedule-block ${appt.status}`}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--primary)' }}>
+                  {appt.timeSlot}
+                </span>
+                <StatusBadge status={appt.status} />
+              </div>
+              <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-main)' }}>
+                {appt.doctorId?.name || 'Doctor'}
+              </div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                {new Date(appt.date).toLocaleDateString('en-GB')} · {appt.visitType} · ₹{appt.fee}
+              </div>
+            </div>
           ))}
         </div>
       )}

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, Video, MapPin, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import MiniCalendar from '../components/MiniCalendar';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -16,9 +17,12 @@ const getInitials = (name = '') => {
 
 const BookAppointmentPage = () => {
   const { token } = useAuth();
+  const [searchParams] = useSearchParams();
+  const initialDate = searchParams.get('date') || new Date().toISOString().slice(0, 10);
+
   const [doctors, setDoctors] = useState([]);
   const [doctorId, setDoctorId] = useState('');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(initialDate);
   const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
   const [visitType, setVisitType] = useState('in-person');
   const [loadingDoctors, setLoadingDoctors] = useState(true);
@@ -90,7 +94,7 @@ const BookAppointmentPage = () => {
       <div className="page-header">
         <div>
           <h2 className="page-heading">Book an Appointment</h2>
-          <p className="page-subtitle">Select a specialist, choose your preferred slot, and confirm your visit.</p>
+          <p className="page-subtitle">Choose a specialist, pick a date on the calendar, and lock your time slot.</p>
         </div>
       </div>
 
@@ -135,7 +139,7 @@ const BookAppointmentPage = () => {
                       className={`doctor-option ${isSelected ? 'selected' : ''}`}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.65rem' }}>
-                        <div className="avatar-circle" style={{ width: '38px', height: '38px', fontSize: '0.82rem' }}>
+                        <div className="avatar-circle" style={{ width: '40px', height: '40px', fontSize: '0.84rem' }}>
                           {getInitials(doc.name)}
                         </div>
                         <div style={{ minWidth: 0 }}>
@@ -166,38 +170,50 @@ const BookAppointmentPage = () => {
             )}
           </div>
 
-          {/* Appointment Details */}
+          {/* Date & Time Selection */}
           <div className="surface-card">
-            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem' }}>2. Appointment Details</h3>
+            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem' }}>2. Date & Time Slot</h3>
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="date">
-                Preferred Date
-              </label>
-              <input
-                id="date"
-                className="form-input"
-                type="date"
-                min={new Date().toISOString().slice(0, 10)}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                required
-              />
-            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
+              <div style={{ padding: '0.85rem', border: '1px solid var(--border)', borderRadius: '12px' }}>
+                <MiniCalendar
+                  selectedDate={date}
+                  onSelectDate={setDate}
+                  disablePast
+                />
+              </div>
 
-            <div className="form-group">
-              <label className="form-label">Available Time Slots</label>
-              <div className="slot-grid">
-                {TIME_SLOTS.map((slot) => (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() => setTimeSlot(slot)}
-                    className={`slot-btn ${timeSlot === slot ? 'selected' : ''}`}
-                  >
-                    {slot}
-                  </button>
-                ))}
+              <div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="date">
+                    Selected Date
+                  </label>
+                  <input
+                    id="date"
+                    className="form-input"
+                    type="date"
+                    min={new Date().toISOString().slice(0, 10)}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Available Time Slots</label>
+                  <div className="slot-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                    {TIME_SLOTS.map((slot) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setTimeSlot(slot)}
+                        className={`slot-btn ${timeSlot === slot ? 'selected' : ''}`}
+                      >
+                        {slot}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -277,9 +293,15 @@ const BookAppointmentPage = () => {
 
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn"
             disabled={submitting || !doctorId}
-            style={{ width: '100%', marginTop: '1.1rem', padding: '0.72rem' }}
+            style={{
+              width: '100%',
+              marginTop: '1.1rem',
+              padding: '0.75rem',
+              backgroundColor: 'var(--success)',
+              color: '#ffffff',
+            }}
           >
             {submitting ? 'Confirming...' : 'Confirm Appointment'}
           </button>
