@@ -1,0 +1,59 @@
+require('dotenv').config();
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const connectDB = require('./config/db');
+const Doctor = require('./models/Doctor');
+const User = require('./models/User');
+
+const doctorsSeed = [
+  {
+    name: 'Dr. Ananya Sharma',
+    specialization: 'Cardiology',
+    consultationFee: 800,
+    isAvailable: true,
+  },
+  {
+    name: 'Dr. Rohan Patel',
+    specialization: 'Dermatology',
+    consultationFee: 500,
+    isAvailable: true,
+  },
+  {
+    name: 'Dr. Meera Iyer',
+    specialization: 'General Medicine',
+    consultationFee: 400,
+    isAvailable: false,
+  },
+];
+
+const runSeed = async () => {
+  try {
+    await connectDB();
+
+    await Doctor.deleteMany({});
+    const insertedDoctors = await Doctor.insertMany(doctorsSeed);
+    console.log(`Seeded ${insertedDoctors.length} doctors`);
+
+    const doctorEmail = 'doctor@medislot.com';
+    const existingDoctorUser = await User.findOne({ email: doctorEmail });
+    if (!existingDoctorUser) {
+      const hashedPassword = await bcrypt.hash('Doctor@123', 10);
+      await User.create({
+        name: 'Dr. Ananya Sharma',
+        email: doctorEmail,
+        password: hashedPassword,
+        phone: '9876543210',
+        role: 'doctor',
+      });
+      console.log('Seeded doctor account: doctor@medislot.com / Doctor@123');
+    }
+
+    await mongoose.connection.close();
+    process.exit(0);
+  } catch (err) {
+    console.error('Seed failed:', err.message);
+    process.exit(1);
+  }
+};
+
+runSeed();
