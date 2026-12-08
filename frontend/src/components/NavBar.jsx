@@ -11,6 +11,8 @@ import {
   Bell,
   Menu,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -33,6 +35,7 @@ const NavBar = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   if (!token) {
     return <>{children}</>;
@@ -60,7 +63,7 @@ const NavBar = ({ children }) => {
   const pageTitle = PAGE_TITLES[location.pathname] || 'MediSlot';
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
       <div
         className={`sidebar-backdrop ${mobileOpen ? 'open' : ''}`}
         onClick={() => setMobileOpen(false)}
@@ -68,12 +71,27 @@ const NavBar = ({ children }) => {
 
       <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
         <div className="sidebar-brand" style={{ justifyContent: 'space-between' }}>
-          <Link to={role === 'doctor' ? '/doctor' : '/dashboard'} style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <Link
+            to={role === 'doctor' ? '/doctor' : '/dashboard'}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}
+            title="MediSlot"
+          >
             <div className="brand-mark">
               <Activity size={18} />
             </div>
             <span className="brand-text">MediSlot</span>
           </Link>
+
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={() => setCollapsed((prev) => !prev)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+          </button>
+
           <button
             type="button"
             className="icon-btn mobile-menu-btn"
@@ -84,7 +102,7 @@ const NavBar = ({ children }) => {
           </button>
         </div>
 
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="Main navigation">
           {navItems.map(({ to, label, icon: Icon }) => {
             const isActive = location.pathname === to;
             return (
@@ -93,18 +111,52 @@ const NavBar = ({ children }) => {
                 to={to}
                 className={`nav-item ${isActive ? 'active' : ''}`}
                 onClick={() => setMobileOpen(false)}
+                title={collapsed ? label : undefined}
               >
-                <Icon size={18} />
-                <span>{label}</span>
+                <Icon size={18} style={{ flexShrink: 0 }} />
+                <span className="nav-label">{label}</span>
               </Link>
             );
           })}
         </nav>
 
         <div className="sidebar-footer">
-          <button type="button" className="nav-item nav-item-danger" onClick={handleLogout}>
-            <LogOut size={18} />
-            <span>Logout</span>
+          <Link
+            to="/profile"
+            className="sidebar-user-box"
+            onClick={() => setMobileOpen(false)}
+            title={user?.name || 'Profile'}
+          >
+            <span className="avatar-circle" style={{ flexShrink: 0 }}>
+              {getInitials(user?.name)}
+            </span>
+            <div className="sidebar-user-meta" style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  color: 'var(--text-main)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {user?.name || 'User'}
+              </div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
+                {role || 'patient'}
+              </div>
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            className="nav-item nav-item-danger"
+            onClick={handleLogout}
+            title={collapsed ? 'Logout' : undefined}
+          >
+            <LogOut size={18} style={{ flexShrink: 0 }} />
+            <span className="nav-label">Logout</span>
           </button>
         </div>
       </aside>
@@ -124,10 +176,15 @@ const NavBar = ({ children }) => {
           </div>
 
           <div className="topbar-right">
-            <Link to="/my-appointments" className="icon-btn" aria-label="Notifications">
+            <Link
+              to="/my-appointments"
+              className="icon-btn"
+              aria-label="View appointments"
+              title="Appointments"
+            >
               <Bell size={17} />
             </Link>
-            <Link to="/profile" className="user-chip">
+            <Link to="/profile" className="user-chip" title="Account Profile">
               <span className="avatar-circle">{getInitials(user?.name)}</span>
               <span>{user?.name || 'User'}</span>
             </Link>

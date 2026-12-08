@@ -18,7 +18,8 @@ const MiniCalendar = ({ selectedDate, onSelectDate, highlightedDates = [], disab
   const [viewYear, setViewYear] = useState(initial.getFullYear());
   const [viewMonth, setViewMonth] = useState(initial.getMonth());
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const today = new Date();
+  const todayIso = toIsoDate(today.getFullYear(), today.getMonth(), today.getDate());
   const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
@@ -40,6 +41,12 @@ const MiniCalendar = ({ selectedDate, onSelectDate, highlightedDates = [], disab
     }
   };
 
+  const handleToday = () => {
+    setViewYear(today.getFullYear());
+    setViewMonth(today.getMonth());
+    if (onSelectDate) onSelectDate(todayIso);
+  };
+
   const cells = [];
   for (let i = 0; i < firstDayOfMonth; i += 1) {
     cells.push(null);
@@ -51,14 +58,25 @@ const MiniCalendar = ({ selectedDate, onSelectDate, highlightedDates = [], disab
   return (
     <div className="mini-cal">
       <div className="mini-cal-header">
-        <button type="button" className="icon-btn" onClick={handlePrev} aria-label="Previous month">
-          <ChevronLeft size={16} />
-        </button>
-        <span style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-main)' }}>
-          {MONTHS[viewMonth]} {viewYear}
-        </span>
-        <button type="button" className="icon-btn" onClick={handleNext} aria-label="Next month">
-          <ChevronRight size={16} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <button type="button" className="icon-btn" onClick={handlePrev} aria-label="Previous month">
+            <ChevronLeft size={16} />
+          </button>
+          <span style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-main)', minWidth: '122px', textAlign: 'center' }}>
+            {MONTHS[viewMonth]} {viewYear}
+          </span>
+          <button type="button" className="icon-btn" onClick={handleNext} aria-label="Next month">
+            <ChevronRight size={16} />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="filter-chip"
+          onClick={handleToday}
+          style={{ fontWeight: 600 }}
+        >
+          Today
         </button>
       </div>
 
@@ -84,6 +102,7 @@ const MiniCalendar = ({ selectedDate, onSelectDate, highlightedDates = [], disab
               disabled={isPast}
               onClick={() => onSelectDate && onSelectDate(iso)}
               className={`mini-cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}`}
+              aria-label={`Select ${iso}`}
             >
               <span>{day}</span>
               {hasEvent && <span className="mini-cal-dot" />}
