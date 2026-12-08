@@ -13,11 +13,14 @@ ITUE301 · Open-Book Practical Examination · CSPIT, CHARUSAT
 ```bash
 cd backend
 cp .env.example .env
-# Update MONGO_URI and JWT_SECRET in .env
+# Update MONGO_URI (e.g. mongodb://127.0.0.1:27017/medislot) and JWT_SECRET in .env
 npm install
 npm run seed
-npm run dev
+npm start   # or: node server.js (use npm run dev for nodemon)
 ```
+
+### 2. MongoDB Setup
+Ensure MongoDB Community Server is running locally on `127.0.0.1:27017` (or set a MongoDB Atlas URI in `backend/.env`), then run `npm run seed` inside `/backend` to populate the 3 doctors (including one with `isAvailable: false`) and the sample doctor account (`doctor@medislot.com` / `Doctor@123`).
 
 ### 2. Frontend
 ```bash

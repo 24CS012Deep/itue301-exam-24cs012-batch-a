@@ -6,7 +6,7 @@ appointmentEvents.on('appointment-booked', async (payload) => {
   try {
     const { appointmentNo, doctorName, date, timeSlot } = payload || {};
     console.log(
-      `[REMINDER] start | ${new Date().toISOString()} | ${appointmentNo} | Dr. ${doctorName} | ${date} ${timeSlot}`
+      `[REMINDER] start | ${new Date().toISOString()} | ${appointmentNo} | ${doctorName} | ${date} ${timeSlot}`
     );
     await delay(2000);
     console.log(
